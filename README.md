@@ -13,12 +13,14 @@ npm run dev
 
 Open http://localhost:3000. `GET /health` returns `{"status":"ok"}`. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database by stopping the server and copying that file. TestSignal does not delete old data automatically.
 
-Create a project (the token is returned once; save it in your CI secret store):
+Create the first workspace (save the returned token securely):
 
 ```sh
-curl -sS -X POST http://localhost:3000/api/projects \
+curl -sS -X POST http://localhost:3000/api/setup \
   -H 'content-type: application/json' -d '{"name":"checkout"}'
 ```
+
+Use the returned workspace token to create a project with `POST /api/projects`; save its project scoped token in your CI secret store. Tokens expire after 90 days. Workspace tokens can create projects, issue tokens with `POST /api/tokens`, and revoke them with `DELETE /api/tokens/:hash`. Workspace tokens can read only their workspace; project tokens can ingest only into their project. All data reads require a bearer token.
 
 Ingest a JUnit report from any CI job:
 
@@ -32,12 +34,13 @@ The report payload is limited to 2 MiB. Supported JUnit structures include neste
 
 ## API and interface
 
-- `POST /api/projects` with `{ "name": "..." }` creates a project and returns its ID and one-time token.
+- `POST /api/setup` creates the first workspace and returns its ID and one-time token. `POST /api/projects` requires a workspace token.
 - `POST /api/ingest` requires that token and `{ "xml": "...", "branch": "...", "commitSha": "...", "ciRunId": "..." }`.
-- `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` expose saved data.
+- `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` require a token and expose only its workspace data.
+- `POST /api/upload` accepts raw XML as `application/xml` with a project token (2 MiB maximum).
 - `/` shows recent run totals and a searchable test inventory. Run links expose run details as JSON.
 
-The interface uses real stored results and has a clear empty state. Current v1 limitations: authentication is required for ingestion but there are no user accounts or browser upload form; reads are workspace-wide in this single-workspace local deployment. Duration regression helper uses a three-sample median baseline and requires both 50% and 1 second growth; per-test historical regression display is not yet wired into the UI. Retention is unlimited. No uploaded report is logged.
+The interface has a setup flow, token entry, browser upload, searchable results, and an empty state. There are no user accounts or workspace membership roles; a workspace token is the administrator credential. Duration regression uses the median of up to 19 earlier observations and requires at least three prior observations, 50% growth, and 1 second growth. Retention is unlimited.
 
 ## Development
 
