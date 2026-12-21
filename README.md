@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. `GET /health` returns `{"status":"ok"}`. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database by stopping the server and copying that file. TestSignal does not delete old data automatically.
+Open http://localhost:3000. `GET /health` returns `{"status":"ok"}`. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database by stopping the server and copying that file (including no WAL sidecars while stopped). `GET /api/export.csv` with a workspace bearer token exports case-level history. TestSignal does not delete old data automatically.
 
 Create the first workspace (save the returned token securely):
 
@@ -38,7 +38,8 @@ The report payload is limited to 2 MiB. Supported JUnit structures include neste
 - `POST /api/ingest` requires that token and `{ "xml": "...", "branch": "...", "commitSha": "...", "ciRunId": "..." }`.
 - `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` require a token and expose only its workspace data.
 - `POST /api/upload` accepts raw XML as `application/xml` with a project token (2 MiB maximum).
-- `/` shows recent run totals and a searchable test inventory. Run links expose run details as JSON.
+- `GET /api/export.csv` exports workspace scoped test-case history.
+- `/` shows recent run totals and a searchable test inventory. Run links open a readable detail page with failure messages and durations.
 
 The interface has a setup flow, token entry, browser upload, searchable results, and an empty state. There are no user accounts or workspace membership roles; a workspace token is the administrator credential. Duration regression uses the median of up to 19 earlier observations and requires at least three prior observations, 50% growth, and 1 second growth. Retention is unlimited.
 
