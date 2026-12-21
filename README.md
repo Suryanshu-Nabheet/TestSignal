@@ -57,7 +57,7 @@ SQLite schema is created on startup. `examples/sample.xml` is a small example re
 
 ### Browser tests
 
-`npm run e2e` runs Playwright against Chromium. The repository runner uses `/usr/bin/chromium` and `--no-sandbox`, as provided by the development container. On other systems, edit `playwright.config.ts` to point `launchOptions.executablePath` at an installed Chromium binary, or remove that override and run `npx playwright install chromium` where the Playwright browser CDN is reachable.
+`npm run e2e` runs Playwright against Chromium. The default runner uses Playwright-managed Chromium. Install it with `npx playwright install chromium`. To use a system browser instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path (for example `/usr/bin/chromium`). CI installs Playwright Chromium and runs the same suite.
 
 ### Container deployment
 
