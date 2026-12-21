@@ -18,7 +18,7 @@ export const db = (path = process.env.DATABASE_PATH ?? './data/testsignal.db') =
         CREATE TABLE projects(id INTEGER PRIMARY KEY,workspace_id INTEGER NOT NULL REFERENCES workspaces(id),name TEXT NOT NULL,UNIQUE(workspace_id,name));
         INSERT INTO projects(id,workspace_id,name) SELECT id,1,name FROM projects_legacy;
         CREATE TABLE tokens(hash TEXT PRIMARY KEY,workspace_id INTEGER NOT NULL REFERENCES workspaces(id),project_id INTEGER REFERENCES projects(id),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,expires_at TEXT,revoked_at TEXT);
-        INSERT INTO tokens(hash,workspace_id,project_id) SELECT hash,1,project_id FROM tokens_legacy;
+        INSERT INTO tokens(hash,workspace_id,project_id,expires_at) SELECT hash,1,project_id,datetime('now','+90 days') FROM tokens_legacy;
         CREATE TABLE runs(id INTEGER PRIMARY KEY,project_id INTEGER NOT NULL REFERENCES projects(id),branch TEXT NOT NULL,commit_sha TEXT,ci_run_id TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(project_id,ci_run_id));
         INSERT INTO runs(id,project_id,branch,commit_sha,ci_run_id,created_at) SELECT id,project_id,branch,commit_sha,ci_run_id,created_at FROM runs_legacy;
         CREATE TABLE test_cases(id INTEGER PRIMARY KEY,run_id INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,name TEXT NOT NULL,classname TEXT NOT NULL,outcome TEXT NOT NULL,duration REAL NOT NULL,message TEXT);
