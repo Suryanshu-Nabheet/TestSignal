@@ -7,11 +7,11 @@ TestSignal stores JUnit results from any CI provider and makes run history, fail
 Prerequisites: Node.js 20 or newer and npm. SQLite is embedded; no database service is needed.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. `GET /health` returns `{"status":"ok"}` for liveness; `GET /health/ready` checks SQLite readiness and returns 503 if the database query fails. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database by stopping the server and copying that file (including no WAL sidecars while stopped). `GET /api/export.csv` with a workspace bearer token exports case-level history. TestSignal does not delete old data automatically.
+Open http://localhost:3000. `GET /health` returns `{"status":"ok"}` for liveness; `GET /health/ready` checks SQLite readiness and returns 503 if the database query fails. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database after stopping the server cleanly with Ctrl+C or SIGTERM, then copy the database file. TestSignal closes SQLite cleanly on shutdown so WAL changes are checkpointed before the copy. `GET /api/export.csv` with a workspace bearer token exports case-level history. TestSignal does not delete old data automatically.
 
 On first launch, use the browser setup form to create a workspace and save its one-time token. Connect with that workspace token, create a project in the browser, then save the project token for CI. The API setup route is available for scripted provisioning:
 
