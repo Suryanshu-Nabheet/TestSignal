@@ -13,14 +13,14 @@ npm run dev
 
 Open http://localhost:3000. `GET /health` returns `{"status":"ok"}`. The database defaults to `./data/testsignal.db`; set `DATABASE_PATH` to change it and `PORT` to change the port. Back up the database by stopping the server and copying that file (including no WAL sidecars while stopped). `GET /api/export.csv` with a workspace bearer token exports case-level history. TestSignal does not delete old data automatically.
 
-Create the first workspace (save the returned token securely):
+On first launch, use the browser setup form to create a workspace and save its one-time token. Connect with that workspace token, create a project in the browser, then save the project token for CI. The API setup route is available for scripted provisioning:
 
 ```sh
 curl -sS -X POST http://localhost:3000/api/setup \
   -H 'content-type: application/json' -d '{"name":"checkout"}'
 ```
 
-Use the returned workspace token to create a project with `POST /api/projects`; save its project scoped token in your CI secret store. Tokens expire after 90 days. Workspace tokens can create projects, issue tokens with `POST /api/tokens`, and revoke them with `DELETE /api/tokens` and body `{ "token": "..." }`. Workspace tokens can read only their workspace; project tokens can ingest only into their project. All data reads require a bearer token.
+For API provisioning, use the returned workspace token to create a project with `POST /api/projects`; save its project scoped token in your CI secret store. Tokens expire after 90 days. Workspace tokens can create projects, issue tokens with `POST /api/tokens`, and revoke them with `DELETE /api/tokens` and body `{ "token": "..." }`. Workspace tokens can read only their workspace; project tokens can ingest only into their project. All data reads require a bearer token.
 
 Ingest a JUnit report from any CI job:
 
