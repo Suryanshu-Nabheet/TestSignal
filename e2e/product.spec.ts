@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('first run setup, upload, run details and responsive history', async ({ page }) => {
+  page.on('pageerror', error => console.log('browser pageerror', error.message));
   await page.goto('/');
   await expect(page.getByText('Add a workspace token')).toBeVisible();
   await page.getByRole('button', { name: 'Create workspace' }).click();
@@ -25,6 +26,10 @@ test('first run setup, upload, run details and responsive history', async ({ pag
   await expect(page.getByText(/Uploaded run/)).toBeVisible();
   await page.getByLabel('Project filter').selectOption({ label: 'web' });
   await expect(page.locator('#tests')).toContainText('web');
+  const historyHref = await page.locator('#tests a').first().getAttribute('href');
+  expect(historyHref).toContain('/api/test-history?');
+  const historyResponse = await page.request.get('http://127.0.0.1:4173' + historyHref, { headers: { authorization: 'Bearer ' + projectToken } });
+  expect(historyResponse.ok()).toBeTruthy();
   await page.locator('#report').setInputFiles({ name: 'large.xml', mimeType: 'application/xml', buffer: Buffer.alloc(2 * 1024 * 1024 + 1, ' ') });
   await page.getByRole('button', { name: 'Upload report' }).click();
   await expect(page.locator('#uploadStatus')).toContainText('File exceeds the 2 MiB limit');

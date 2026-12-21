@@ -38,7 +38,8 @@ The report payload is limited to 2 MiB. Supported JUnit structures include neste
 - `POST /api/ingest` requires that token and `{ "xml": "...", "branch": "...", "commitSha": "...", "ciRunId": "..." }`.
 - `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` require a token and expose only its authorized workspace or project data. Run history and test inventory accept optional `project`, `branch`, and `status` query filters. Project tokens cannot select another project.
 - `POST /api/upload` accepts raw XML as `application/xml` with a project token (2 MiB maximum).
-- `GET /api/export.csv` exports workspace scoped test-case history.
+- `GET /api/export.csv` exports authorized test-case history.
+- `GET /api/test-history?project=...&classname=...&name=...` returns chronological observations for one test, with project-token scope enforced.
 - `/` shows recent run totals and a searchable test inventory. Run links open a readable detail page with failure messages and durations.
 
 The interface has a setup flow, token entry, browser upload, searchable results, and an empty state. There are no user accounts or workspace membership roles; a workspace token is the administrator credential. Duration regression uses the median of up to 19 earlier observations and requires at least three prior observations, 50% growth, and 1 second growth. Retention is unlimited.
