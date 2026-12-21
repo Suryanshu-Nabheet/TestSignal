@@ -53,3 +53,7 @@ npm run build
 ```
 
 SQLite schema is created on startup. `examples/sample.xml` is a small example report. To ingest it, use the API steps above with its contents as `xml`. This project is licensed under the MIT License.
+
+### Browser tests
+
+`npm run e2e` runs Playwright against Chromium. The repository runner uses `/usr/bin/chromium` and `--no-sandbox`, as provided by the development container. On other systems, edit `playwright.config.ts` to point `launchOptions.executablePath` at an installed Chromium binary, or remove that override and run `npx playwright install chromium` where the Playwright browser CDN is reachable.
