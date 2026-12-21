@@ -57,3 +57,14 @@ SQLite schema is created on startup. `examples/sample.xml` is a small example re
 ### Browser tests
 
 `npm run e2e` runs Playwright against Chromium. The repository runner uses `/usr/bin/chromium` and `--no-sandbox`, as provided by the development container. On other systems, edit `playwright.config.ts` to point `launchOptions.executablePath` at an installed Chromium binary, or remove that override and run `npx playwright install chromium` where the Playwright browser CDN is reachable.
+
+### Container deployment
+
+Build and run the provided image with persistent storage:
+
+```sh
+docker build -t testsignal .
+docker run --name testsignal -p 3000:3000 -v testsignal-data:/data testsignal
+```
+
+The container runs as the unprivileged `node` user. `/health` is used by the image health check. Keep the `/data` volume persistent and back it up while the container is stopped. Put TLS and network access controls in a trusted reverse proxy; TestSignal does not terminate TLS itself. The image is a single-process SQLite deployment and is not intended to share a live SQLite file across replicas.
