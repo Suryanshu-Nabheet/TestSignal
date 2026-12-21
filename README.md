@@ -30,7 +30,7 @@ curl -sS -X POST http://localhost:3000/api/ingest \
   -d "$(node -e 'const fs=require("fs"); console.log(JSON.stringify({xml:fs.readFileSync("reports/junit.xml","utf8"),branch:process.env.BRANCH_NAME||"unknown",commitSha:process.env.GIT_SHA,ciRunId:process.env.CI_RUN_ID}))')"
 ```
 
-The report payload is limited to 2 MiB. Supported JUnit structures include nested suites, namespace prefixes, skipped tests, failures, errors and per-case `time` values in seconds. Re-submitting the same project and `ciRunId` replaces its cases. Project creation returns a project-scoped random bearer token; only its SHA-256 hash is stored. Keep the token private and rotate it by deleting the old token row and creating an operational replacement (token rotation UI is not yet available).
+The report payload is limited to 2 MiB. Supported JUnit structures include nested suites, namespace prefixes, skipped tests, failures, errors and per-case `time` values in seconds. Re-submitting the same project and `ciRunId` replaces its cases. Project creation returns a project-scoped random bearer token; only its SHA-256 hash is stored. Keep the token private and rotate it by revoking the old token with `DELETE /api/tokens`, then issuing a replacement with `POST /api/tokens` (token rotation UI is not yet available).
 
 ## API and interface
 
@@ -53,7 +53,7 @@ npm test
 npm run build
 ```
 
-SQLite schema is created on startup. `examples/sample.xml` is a small example report. To populate a fresh database with five sample runs showing stable outcomes, mixed outcomes, and a duration increase, run `npm run seed`; it prints the workspace and project tokens once. Use the workspace token in the browser token field to inspect the sample data. Run the seed command only against a fresh database. This project is licensed under the MIT License.
+SQLite schema migrations run on startup and preserve data from the earlier single-workspace schema. Migration version 1 is recorded in `schema_migrations`. `examples/sample.xml` is a small example report. To populate a fresh database with five sample runs showing stable outcomes, mixed outcomes, and a duration increase, run `npm run seed`; it prints the workspace and project tokens once. Use the workspace token in the browser token field to inspect the sample data. Run the seed command only against a fresh database. This project is licensed under the MIT License.
 
 ### Browser tests
 
