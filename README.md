@@ -20,7 +20,7 @@ curl -sS -X POST http://localhost:3000/api/setup \
   -H 'content-type: application/json' -d '{"name":"checkout"}'
 ```
 
-Use the returned workspace token to create a project with `POST /api/projects`; save its project scoped token in your CI secret store. Tokens expire after 90 days. Workspace tokens can create projects, issue tokens with `POST /api/tokens`, and revoke them with `DELETE /api/tokens/:hash`. Workspace tokens can read only their workspace; project tokens can ingest only into their project. All data reads require a bearer token.
+Use the returned workspace token to create a project with `POST /api/projects`; save its project scoped token in your CI secret store. Tokens expire after 90 days. Workspace tokens can create projects, issue tokens with `POST /api/tokens`, and revoke them with `DELETE /api/tokens` and body `{ "token": "..." }`. Workspace tokens can read only their workspace; project tokens can ingest only into their project. All data reads require a bearer token.
 
 Ingest a JUnit report from any CI job:
 
