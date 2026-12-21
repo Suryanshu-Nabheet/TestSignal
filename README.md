@@ -52,7 +52,7 @@ npm test
 npm run build
 ```
 
-SQLite schema is created on startup. `examples/sample.xml` is a small example report. To ingest it, use the API steps above with its contents as `xml`. This project is licensed under the MIT License.
+SQLite schema is created on startup. `examples/sample.xml` is a small example report. To populate a fresh database with five sample runs showing stable outcomes, mixed outcomes, and a duration increase, run `npm run seed`; it prints the workspace and project tokens once. Use the workspace token in the browser token field to inspect the sample data. Run the seed command only against a fresh database. This project is licensed under the MIT License.
 
 ### Browser tests
 
