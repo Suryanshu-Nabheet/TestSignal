@@ -1,0 +1,17 @@
+import { describe, it, expect } from 'vitest';
+import { parseJUnit } from './parser.js';
+import { possiblyFlaky, durationRegression } from './rules.js';
+import { db } from './db.js';
+import { createApp } from './server.js';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+describe('JUnit parser', () => {
+ it('reads nested namespace suites, outcomes, and seconds', () => { const r=parseJUnit('<j:testsuites xmlns:j="urn:j"><j:testsuite name="outer"><j:testsuite name="inner"><j:testcase name="ok" classname="C" time="1.25"/><j:testcase name="skip"><j:skipped/></j:testcase><j:testcase name="bad"><j:failure message="oops">trace</j:failure></j:testcase><j:testcase name="err"><j:error message="boom"/></j:testcase></j:testsuite></j:testsuite></j:testsuites>'); expect(r.totals).toEqual({tests:4,passed:1,failed:1,errors:1,skipped:1,duration:1250}); expect(r.cases[2]?.message).toBe('oops'); });
+ it('rejects malformed, entity-bearing, oversized, and empty reports', () => { expect(()=>parseJUnit('<testsuite>')).toThrow('Malformed'); expect(()=>parseJUnit('<!DOCTYPE a [<!ENTITY x "z">]><testsuite/>')).toThrow('not allowed'); expect(()=>parseJUnit('x'.repeat(2*1024*1024+1))).toThrow('2 MiB'); expect(()=>parseJUnit('<root/>')).toThrow('No testsuite'); });
+});
+describe('evidence rules', () => { it('requires enough mixed outcomes',()=>{expect(possiblyFlaky(['passed','failed']).flaky).toBe(false);expect(possiblyFlaky(['passed','passed','failed']).flaky).toBe(true)}); it('requires history and meaningful duration growth',()=>{expect(durationRegression([1000,1000],3000).regressed).toBe(false);expect(durationRegression([1000,1100,1200],1800).regressed).toBe(false);expect(durationRegression([1000,1100,1200],2200).regressed).toBe(true)}); });
+describe('ingestion API', () => { it('checks auth, validation, and idempotency', async()=>{const folder=mkdtempSync(join(tmpdir(),'ts-test-'));const d=db(join(folder,'db.sqlite'));const app=createApp(d);const server=createServer(app).listen(0);await once(server,'listening');const url='http://127.0.0.1:'+(server.address() as {port:number}).port;try{let r=await fetch(url+'/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'alpha'})});const created=await r.json() as {id:number;token:string};r=await fetch(url+'/api/ingest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({xml:'<testsuite><testcase name="x"/></testsuite>'})});expect(r.status).toBe(401);const send=(xml:string)=>fetch(url+'/api/ingest',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+created.token},body:JSON.stringify({xml,branch:'main',ciRunId:'1'})});expect((await send('<broken>')).status).toBe(400);const a=await(await send('<testsuite><testcase name="x"/></testsuite>')).json() as {runId:number};const b=await(await send('<testsuite><testcase name="y"/></testsuite>')).json() as {runId:number};expect(a.runId).toBe(b.runId);expect(d.prepare('SELECT COUNT(*) n FROM runs').get()).toEqual({n:1});expect(d.prepare('SELECT COUNT(*) n FROM test_cases').get()).toEqual({n:1});expect((d.prepare('SELECT name FROM test_cases').get() as {name:string}).name).toBe('y')}finally{server.close();d.close();rmSync(folder,{recursive:true,force:true})}}); });
