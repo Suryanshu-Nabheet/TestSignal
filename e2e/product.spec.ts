@@ -23,6 +23,8 @@ test('first run setup, upload, run details and responsive history', async ({ pag
   await page.locator('#report').setInputFiles({ name: 'report.xml', mimeType: 'application/xml', buffer: Buffer.from('<testsuite><testcase classname="app" name="stable" time="0.2"/><testcase classname="app" name="broken"><failure message="expected"/></testcase></testsuite>') });
   await page.getByRole('button', { name: 'Upload report' }).click();
   await expect(page.getByText(/Uploaded run/)).toBeVisible();
+  await page.getByLabel('Project filter').selectOption({ label: 'web' });
+  await expect(page.locator('#tests')).toContainText('web');
   await page.locator('#report').setInputFiles({ name: 'large.xml', mimeType: 'application/xml', buffer: Buffer.alloc(2 * 1024 * 1024 + 1, ' ') });
   await page.getByRole('button', { name: 'Upload report' }).click();
   await expect(page.locator('#uploadStatus')).toContainText('File exceeds the 2 MiB limit');

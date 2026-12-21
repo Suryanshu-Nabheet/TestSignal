@@ -36,7 +36,7 @@ The report payload is limited to 2 MiB. Supported JUnit structures include neste
 
 - `POST /api/setup` creates the first workspace and returns its ID and one-time token. `POST /api/projects` requires a workspace token.
 - `POST /api/ingest` requires that token and `{ "xml": "...", "branch": "...", "commitSha": "...", "ciRunId": "..." }`.
-- `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` require a token and expose only its authorized workspace or project data. Test inventory accepts optional `branch` and `status` query filters.
+- `GET /api/projects`, `GET /api/runs`, `GET /api/runs/:id`, and `GET /api/tests?q=...` require a token and expose only its authorized workspace or project data. Test inventory accepts optional `project`, `branch`, and `status` query filters. Project tokens cannot select another project.
 - `POST /api/upload` accepts raw XML as `application/xml` with a project token (2 MiB maximum).
 - `GET /api/export.csv` exports workspace scoped test-case history.
 - `/` shows recent run totals and a searchable test inventory. Run links open a readable detail page with failure messages and durations.
